@@ -12,7 +12,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
+    <InternalsVisibleTo Include="Windows Explorer.Tests" />
   </ItemGroup>
-  <PropertyGroup>
-  </PropertyGroup>
 </Project> 
