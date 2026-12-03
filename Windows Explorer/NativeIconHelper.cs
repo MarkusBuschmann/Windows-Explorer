@@ -36,6 +36,25 @@ namespace Windows_Explorer
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool DestroyIcon(IntPtr iconHandle);
 
+        public static Icon GetFolderIcon()
+        {
+            var info = new ShellFileInfo();
+            IntPtr result = SHGetFileInfo("folder", FileAttributeDirectory, ref info,
+                (uint)Marshal.SizeOf(typeof(ShellFileInfo)), ShgfiIcon | ShgfiUseFileAttributes);
+            if (result == IntPtr.Zero || info.IconHandle == IntPtr.Zero)
+                return (Icon)SystemIcons.WinLogo.Clone();
+
+            try
+            {
+                Icon borrowedIcon = Icon.FromHandle(info.IconHandle);
+                return (Icon)borrowedIcon.Clone();
+            }
+            finally
+            {
+                DestroyIcon(info.IconHandle);
+            }
+        }
+
         public static int GetImageIndex(ImageList images, string path, bool isDirectory, bool open, bool drive)
         {
             string key;

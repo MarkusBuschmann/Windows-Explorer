@@ -82,6 +82,7 @@ namespace Windows_Explorer
             StartPosition = FormStartPosition.CenterScreen;
             KeyPreview = true;
             Font = SystemFonts.MessageBoxFont;
+            Icon = NativeIconHelper.GetFolderIcon();
 
             treeImages.ColorDepth = ColorDepth.Depth32Bit;
             treeImages.ImageSize = new Size(16, 16);
@@ -333,9 +334,16 @@ namespace Windows_Explorer
                     backHistory.Add(fullPath);
                     historyIndex = backHistory.Count - 1;
                 }
+                string previousPath = currentPath;
                 currentPath = fullPath;
                 addressBox.Text = fullPath;
-                LoadFolder();
+                if (!LoadFolder())
+                {
+                    currentPath = previousPath;
+                    addressBox.Text = previousPath ?? string.Empty;
+                    UpdateNavigationButtons();
+                    return;
+                }
                 SynchronizeTreeSelection(fullPath);
                 UpdateNavigationButtons();
             }
@@ -353,10 +361,10 @@ namespace Windows_Explorer
             }
         }
 
-        private void LoadFolder()
+        private bool LoadFolder()
         {
             if (string.IsNullOrEmpty(currentPath))
-                return;
+                return false;
             try
             {
                 List<ExplorerEntry> entries = fileSystem.GetEntries(currentPath);
@@ -367,16 +375,17 @@ namespace Windows_Explorer
                     Text = currentPath + " - Explorer";
                 RenderEntries();
                 UpdateStatus();
+                return true;
             }
             catch (UnauthorizedAccessException ex)
             {
-                ClearFolderAfterError();
                 ShowFileError(ex);
+                return false;
             }
             catch (IOException ex)
             {
-                ClearFolderAfterError();
                 ShowFileError(ex);
+                return false;
             }
         }
 

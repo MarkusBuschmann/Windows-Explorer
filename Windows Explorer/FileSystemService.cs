@@ -58,7 +58,18 @@ namespace Windows_Explorer
 
         public List<string> GetDirectories(string path)
         {
-            return Directory.GetDirectories(path).ToList();
+            var directories = new List<string>();
+            const FileAttributes compatibilityLinkAttributes = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint;
+
+            foreach (string directory in Directory.GetDirectories(path))
+            {
+                FileAttributes attributes = File.GetAttributes(directory);
+                if ((attributes & compatibilityLinkAttributes) == compatibilityLinkAttributes)
+                    continue;
+                directories.Add(directory);
+            }
+
+            return directories;
         }
 
         public string CreateNewFolder(string parentPath)
