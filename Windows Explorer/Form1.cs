@@ -90,8 +90,8 @@ namespace Windows_Explorer
             listImages.ImageSize = new Size(16, 16);
 
             toolStrip = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 4, 6, 4), Dock = DockStyle.Top };
-            backButton = AddButton("◀", "Zurück", delegate { GoHistory(-1); });
-            forwardButton = AddButton("▶", "Vorwärts", delegate { GoHistory(1); });
+            backButton = AddButton("◀", "Zurück", () => GoHistory(-1));
+            forwardButton = AddButton("▶", "Vorwärts", () => GoHistory(1));
             upButton = AddButton("⬆", "Eine Ebene hoch", GoUp);
             refreshButton = AddButton("⟳", "Aktualisieren", RefreshFolder);
             toolStrip.Items.Add(new ToolStripSeparator());
@@ -99,7 +99,7 @@ namespace Windows_Explorer
             addressBox.KeyDown += AddressKeyDown;
             toolStrip.Items.Add(addressBox);
             var goButton = new ToolStripButton("Öffnen") { ToolTipText = "Pfad öffnen" };
-            goButton.Click += delegate { NavigateTo(addressBox.Text, true); };
+            goButton.Click += (sender, e) => NavigateTo(addressBox.Text, true);
             toolStrip.Items.Add(goButton);
             toolStrip.Items.Add(new ToolStripSeparator());
             toolStrip.Items.Add(new ToolStripLabel("Suchen:"));
@@ -170,7 +170,7 @@ namespace Windows_Explorer
         private ToolStripButton AddButton(string text, string hint, Action action)
         {
             var button = new ToolStripButton(text) { ToolTipText = hint, DisplayStyle = ToolStripItemDisplayStyle.Text };
-            button.Click += delegate { action(); };
+            button.Click += (sender, e) => action?.Invoke();
             toolStrip.Items.Add(button);
             return button;
         }
@@ -503,18 +503,18 @@ namespace Windows_Explorer
         private ContextMenuStrip CreateContextMenu()
         {
             var menu = new ContextMenuStrip();
-            AddMenuItem(menu, "Öffnen", delegate { OpenSelection(); });
+            AddMenuItem(menu, "Öffnen", () => OpenSelection());
             menu.Items.Add(new ToolStripSeparator());
-            AddMenuItem(menu, "Ausschneiden", delegate { CopySelection(true); });
-            AddMenuItem(menu, "Kopieren", delegate { CopySelection(false); });
-            AddMenuItem(menu, "Einfügen", delegate { PasteFiles(); });
+            AddMenuItem(menu, "Ausschneiden", () => CopySelection(true));
+            AddMenuItem(menu, "Kopieren", () => CopySelection(false));
+            AddMenuItem(menu, "Einfügen", () => PasteFiles());
             menu.Items.Add(new ToolStripSeparator());
-            AddMenuItem(menu, "Löschen", delegate { DeleteSelection(false); });
+            AddMenuItem(menu, "Löschen", () => DeleteSelection(false));
             AddMenuItem(menu, "Umbenennen", RenameSelection);
             AddMenuItem(menu, "Neuer Ordner", CreateFolder);
             menu.Items.Add(new ToolStripSeparator());
             AddMenuItem(menu, "Eigenschaften", ShowProperties);
-            menu.Opening += delegate
+            menu.Opening += (sender, e) =>
             {
                 bool selected = listView.SelectedItems.Count > 0;
                 menu.Items[0].Enabled = selected;
@@ -532,7 +532,7 @@ namespace Windows_Explorer
         private static void AddMenuItem(ContextMenuStrip menu, string text, Action action)
         {
             var item = new ToolStripMenuItem(text);
-            item.Click += delegate { action(); };
+            item.Click += (sender, e) => action?.Invoke();
             menu.Items.Add(item);
         }
 
@@ -551,8 +551,8 @@ namespace Windows_Explorer
             var menu = new ContextMenuStrip();
             AddMenuItem(menu, "Öffnen", OpenTreeNode);
             menu.Items.Add(new ToolStripSeparator());
-            AddMenuItem(menu, "Ausschneiden", delegate { CopyTreeNode(true); });
-            AddMenuItem(menu, "Kopieren", delegate { CopyTreeNode(false); });
+            AddMenuItem(menu, "Ausschneiden", () => CopyTreeNode(true));
+            AddMenuItem(menu, "Kopieren", () => CopyTreeNode(false));
             AddMenuItem(menu, "Einfügen", PasteIntoTreeNode);
             menu.Items.Add(new ToolStripSeparator());
             AddMenuItem(menu, "Löschen", DeleteTreeNode);
@@ -560,7 +560,7 @@ namespace Windows_Explorer
             AddMenuItem(menu, "Neuer Ordner", CreateTreeFolder);
             menu.Items.Add(new ToolStripSeparator());
             AddMenuItem(menu, "Eigenschaften", ShowTreeProperties);
-            menu.Opening += delegate
+            menu.Opening += (sender, e) =>
             {
                 contextTreeNode = treeView.SelectedNode;
                 bool selected = contextTreeNode != null && contextTreeNode.Tag is string;
